@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>벽돌 피하기 - 하드모드</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container">
+    <div id="score">Score: 0</div>
+    <div id="player"></div>
+</div>
+
+<script>
+    const container = document.getElementById('game-container');
+    const player = document.getElementById('player');
+    const scoreElement = document.getElementById('score');
+
+    let score = 0;
+    let playerX = 180;
+    let isGameOver = false;
+    let totalBricksSpawned = 0; // 생성된 총 벽돌 수
+    
+    let spawnInterval = 2000;   // 초기 생성 간격 (2초)
+    let brickSpeed = 5;         // 초기 낙하 속도
+    let spawnCount = 1;         // 한 번에 생성되는 벽돌 개수
+    let gameLoop;
+
+    // 1. 캐릭터 이동 (부드러운 이동을 위해 픽셀 값 조정)
+    document.addEventListener('keydown', (e) => {
+        if (isGameOver) return;
+        if (e.key === 'ArrowLeft' && playerX > 0) {
+            playerX -= 25;
+        } else if (e.key === 'ArrowRight' && playerX < 360) {
+            playerX += 25;
+        }
+        player.style.left = playerX + 'px';
+    });
+
+    // 2. 벽돌 생성 및 난이도 조절 함수
+    function spawnBricks() {
+        if (isGameOver) return;
+
+        // 한 번에 spawnCount만큼 벽돌을 생성
+        for (let i = 0; i < spawnCount; i++) {
+            createBrick();
+        }
+
+        totalBricksSpawned++;
+
+        // --- 난이도 상승 로직 ---
+        // 5개 생성될 때마다 간격 단축 (최소 0.4초까지)
+        if (totalBricksSpawned % 5 === 0 && spawnInterval > 400) {
+            spawnInterval -= 200;
+            resetLoop();
+        }
+
+        // 10개 생성될 때마다 한 번에 떨어지는 벽돌 개수 증가 (최대 4개)
+        if (totalBricksSpawned % 10 === 0 && spawnCount < 4) {
+            spawnCount++;
+            brickSpeed += 0.5; // 낙하 속도도 소폭 증가
+            resetLoop();
+        }
+    }
+
+    function createBrick() {
+        const brick = document.createElement('div');
+        brick.className = 'brick';
+        brick.style.backgroundImage = "url('brick.png')"; 
+        brick.style.backgroundColor = "brown"; // 이미지 없을 때 기본색
+        
+        // 겹치지 않게 랜덤 위치 설정 (간격 보정)
+        const startX = Math.floor(Math.random() * 360);
+        brick.style.left = startX + 'px';
+        brick.style.top = '0px';
+        container.appendChild(brick);
+
+        moveBrick(brick);
+    }
+
+    // 3. 루프 재설정 (간격이 바뀔 때마다 실행)
+    function resetLoop() {
+        clearInterval(gameLoop);
+        gameLoop = setInterval(spawnBricks, spawnInterval);
+    }
+
+    // 4. 벽돌 이동 및 충돌 감지
+    function moveBrick(brick) {
+        let brickY = 0;
+        const moveInterval = setInterval(() => {
+            if (isGameOver) {
+                clearInterval(moveInterval);
+                return;
+            }
+
+            brickY += brickSpeed;
+            brick.style.top = brickY + 'px';
+
+            const playerRect = player.getBoundingClientRect();
+            const brickRect = brick.getBoundingClientRect();
+
+            if (
+                brickRect.bottom > playerRect.top &&
+                brickRect.top < playerRect.bottom &&
+                brickRect.right > playerRect.left &&
+                brickRect.left < playerRect.right
+            ) {
+                gameOver();
+            }
+
+            if (brickY > 600) {
+                clearInterval(moveInterval);
+                brick.remove();
+                score++;
+                scoreElement.innerText = `Score: ${score}`;
+            }
+        }, 20);
+    }
+
+    function gameOver() {
+        isGameOver = true;
+        clearInterval(gameLoop);
+        alert(`게임 오버! 당신의 점수: ${score}\n점점 더 많은 벽돌이 떨어질 거예요!`);
+        location.reload();
+    }
+
+    // 게임 시작
+    gameLoop = setInterval(spawnBricks, spawnInterval);
+
+</script>
+</body>
+</html>

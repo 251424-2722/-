@@ -1,0 +1,57 @@
+/* style.css */
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #222;
+    overflow: hidden;
+    font-family: 'Arial', sans-serif;
+}
+
+#game-container {
+    position: relative;
+    width: 400px;
+    height: 600px;
+    background-color: #333;
+    border: 4px solid #fff;
+    overflow: hidden;
+}
+
+#player {
+    position: absolute;
+    bottom: 10px;
+    left: 180px;
+    width: 40px;
+    height: 40px;
+    background-color: #ffeb3b; /* 캐릭터 색상 (사람 이미지 대신 색상 지정) */
+    border-radius: 50% 50% 0 0; /* 사람 머리 모양 느낌 */
+    transition: transform 0.1s;
+}
+
+/* 캐릭터 눈 표현 */
+#player::after {
+    content: '👀';
+    font-size: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.brick {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background-size: cover;
+    background-position: center;
+}
+
+#score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-size: 20px;
+    z-index: 10;
+}
